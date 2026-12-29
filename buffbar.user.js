@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OGame BuffBar Compact
 // @namespace    http://tampermonkey.net/
-// @version      1.0.0
+// @version      1.0.9
 // @description  Compact layout for the OGame buff bar
 // @author       n00b
 // @updateURL    https://raw.githubusercontent.com/Crypto89/ogame-oneshot-expeditions/main/buffbar.meta.js
@@ -21,6 +21,77 @@
     var MIN_TOP = 54;
 
     var CATEGORY_ORDER = ['orion', 'expo', 'resource', 'planet', 'fleet', 'other'];
+
+    // data-uuid identifies the stable buff item.
+    var ITEM_CATEGORY_BY_UUID = {
+        // Orion
+        'cd897a1018a8de0a89bedf2daf183d9ae46e3f9c': 'orion', // Anomaly Computer Gold
+        'fff9726d8015bc451a810209de844be00ceaecbe': 'orion', // Orion Resource Booster Epic
+        '569094f1bbbebcef2ce034f13980836d36cecc46': 'orion', // Orion Ship Booster Epic
+        '4926b2e5d5dfdc90ee70f0f6df7ce5918b1912d8': 'orion', // Orion Resource Booster Bronze +10%
+        '56e58e413257b1147d86885e65575cb5ccb15dcc': 'orion', // Orion Resource Booster Silver +15%
+        'c45a4c321ce61d13bfd7ffac38e5e2632b7e40d6': 'orion', // Orion Resource Booster Silver +20%
+        '3397f16ff1a1caffdea3c97b2e8d3368a8d3bf99': 'orion', // Orion Resource Booster Gold +25%
+        'e6ec4a0cebbdc5f4f87ca3c7128321463bed3ad9': 'orion', // Orion Resource Booster Gold +30%
+        'f72d4804bafcaa946990e761f05e7f2fe7513d34': 'orion', // Orion Resource Booster Epic +35%
+        '41400eec82b57cc49093beb73c06d52f3d50fd5e': 'orion', // Orion Resource Booster Epic +40%
+        '9a0fb01706ccb246dab6b25362578fd924b51782': 'orion', // Orion Ship Booster Bronze +10%
+        '8c6f68f73d920abd2f703bcbd8308ba218b29f83': 'orion', // Orion Ship Booster Silver +15%
+        'd30aab6e0ed73ba18b3819be4408b214254d0973': 'orion', // Orion Ship Booster Silver +20%
+        '1f52f43da8b05a6b0817eb041d7ab27ebb1d50dd': 'orion', // Orion Ship Booster Gold +25%
+        '14f8ba2c8671a1d4f9a72bff1f8ac71638ffbee9': 'orion', // Orion Ship Booster Gold +30%
+        '1f65da08a4e190624ebb20e5799739a125e6b3c3': 'orion', // Orion Ship Booster Epic +35%
+
+        // Expedition slots and computers
+        '9336b9f29d36e3f69b0619c9523d8bec5e09ab8e': 'expo', // Gold Expedition Slots
+        '221f38f81c21e36e67cd8ebbcc7562ef78da7a06': 'expo', // Expedition Computer Bronze
+        '3fe4fb984a1b2bd29e8c14f9f25bea2389727b5e': 'expo', // Expedition Resource Booster Bronze +10%
+        '6c482898a61fa9ad20e9ce330975f07aa1f76520': 'expo', // Expedition Resource Booster Bronze +15%
+        '335efdb763687e956dfe6a330ceddd32f174d753': 'expo', // Expedition Resource Booster Bronze +20%
+        '75154767d49fc6867c9d7465a095371993377c88': 'expo', // Expedition Resource Booster Bronze +25%
+        'b9d9a0d57544363a4ac5531fa01f4b0b17256e24': 'expo', // Expedition Resource Booster Bronze +30%
+        'edd5cb7bfed46a64d4351fa6f4ef2076dc305e10': 'expo', // Expedition Resource Booster Bronze +35%
+        '505fa6275e34b816d5059e26632dcaa8c18bde9a': 'expo', // Expedition Resource Booster Bronze +40%
+        '4f6f941bbf2a8527b0424b3ad11014502d8f4fb8': 'expo', // Silver Expedition Slots
+        '8c1f6c6849d1a5e4d9de6ae9bb1b861f6f7b5d4d': 'expo', // Bronze Expedition Slots
+
+        // Resource and energy production
+        'c422d49932c7412f5be793b08448682825e9a24e': 'resource', // Lithium Production Epic
+        'a83cfdc15b8dba27c82962d57e50d8101d263cfb': 'resource', // Platinum Metal Booster
+        '05294270032e5dc968672425ab5611998c409166': 'resource', // Gold Metal Booster
+        'ba85cc2b8a5d986bbfba6954e2164ef71af95d4a': 'resource', // Silver Metal Booster
+        '35d96e441c21ef112a84c618934d9d0f026998fd': 'resource', // Platinum Crystal Booster
+        '118d34e685b5d1472267696d1010a393a59aed03': 'resource', // Gold Crystal Booster
+        '422db99aac4ec594d483d8ef7faadc5d40d6f7d3': 'resource', // Silver Crystal Booster
+        '4b51d903560edd102467b110586000bd64fdb954': 'resource', // Platinum Deuterium Booster
+        '5560a1580a0330e8aadf05cb5bfe6bc3200406e2': 'resource', // Gold Deuterium Booster
+        'e4b78acddfa6fd0234bcb814b676271898b0dbb3': 'resource', // Silver Deuterium Booster
+        '77c36199102e074dca46f5f26ef57ce824d044dd': 'resource', // Platinum Energy Booster
+        '55b52cbfb148ec80cd4e5b0580f7bed01149d643': 'resource', // Gold Energy Booster
+        'c2bad58fcec374d709099d11d0549e59ea7e233e': 'resource', // Silver Energy Booster
+        '302b246f44585109ca5b3ed94178707d7d4c32c0': 'resource', // Resource Booster 15% Bronze
+        'bfc5896632e0d809947dac4d8ced39ad7974f686': 'resource', // Resource Booster 20% Bronze
+        'f76a859138dab12d181590ff46bb11d0be5b79bd': 'resource', // Resource Booster 25% Bronze
+        'be06b5c24ec29aadfe9e348ec022e698a5367dd0': 'resource', // Resource Booster 30% Bronze
+        '370a7d4f976480fa054ef23068c442fc6e476301': 'resource', // Resource Booster 40% Bronze
+
+        // Planet and moon fields
+        '9b6e8272e36347633e6d473d24dc317d2173feb5': 'planet', // Silver Planet Fields
+        '9845924a6706b1905f04a4de3b17d61d97bfce1e': 'planet', // Bronze Planet Fields
+        '8a426241572b2fea57844acd99bc326fe40e35cf': 'planet', // Platinum Moon Fields
+        '05ee9654bd11a261f1ff0e5d0e49121b5e7e4401': 'planet', // Gold Moon Fields
+        '3a881b3c53cd7e745969ee6c8ad2e1229abb00cd': 'planet', // Silver Moon Fields
+        'be67e009a5894f19bbf3b0c9d9b072d49040a2cc': 'planet', // Bronze Moon Fields
+        '0c5d4129cc8d403933edb40a7905b2d5b3f44cba': 'planet', // Platinum Planet Fields
+        '68c30cf90d3af1a0f1942fc6516c148f8a5bd156': 'planet', // Gold Planet Fields
+
+        // Fleet slots
+        '5a8000c372cd079292a92d35d4ddba3c0f348d3b': 'fleet', // Gold Fleet Slots
+        'a693c5ce3f5676efaaf0781d94234bea4f599d2e': 'fleet', // Silver Fleet Slots
+        '94a28491b6fd85003f1cb151e88dde106f1d7596': 'fleet' // Bronze Fleet Slots
+    };
+
+
     var CATEGORY_LABELS = {
         orion: 'ORI',
         expo: 'EXP',
@@ -70,35 +141,8 @@
     }
 
     function classifyBuff(el) {
-        var img = el.querySelector('img');
-        var tip = el.querySelector('[data-tooltip-title]');
-        var alt = (img && img.alt ? img.alt : '').toLowerCase();
-        var title = (tip && tip.getAttribute('data-tooltip-title') ? tip.getAttribute('data-tooltip-title') : '').toLowerCase();
-        var until = (el.getAttribute('ogt-active-until') || '').toLowerCase();
-        var text = alt + ' ' + title;
-
-        if (text.indexOf('orion') !== -1 || text.indexOf('anomaly') !== -1) return 'orion';
-        if (text.indexOf('expedition') !== -1 || text.indexOf('expo') !== -1) return 'expo';
-        if (
-            text.indexOf('planet fields') !== -1 ||
-            text.indexOf('velden') !== -1 ||
-            text.indexOf('field') !== -1 ||
-            text.indexOf('lifeforms changed') !== -1 ||
-            until === 'permanent'
-        ) {
-            return 'planet';
-        }
-        if (
-            text.indexOf('booster') !== -1 ||
-            text.indexOf('deuterium') !== -1 ||
-            text.indexOf('metal') !== -1 ||
-            text.indexOf('crystal') !== -1 ||
-            text.indexOf('lithium') !== -1
-        ) {
-            return 'resource';
-        }
-        if (text.indexOf('fleet slots') !== -1) return 'fleet';
-        return 'other';
+        var itemUuid = el.getAttribute('data-uuid');
+        return ITEM_CATEGORY_BY_UUID[itemUuid] || 'other';
     }
 
     function tierRank(el) {
@@ -147,7 +191,7 @@
         var buffBar = document.querySelector('#buffBar');
         if (!buffBar) return;
 
-        var items = Array.prototype.slice.call(buffBar.querySelectorAll('ul.active_items [data-id]'));
+        var items = Array.prototype.slice.call(buffBar.querySelectorAll('ul.active_items [data-uuid]'));
         if (items.length) {
             var container = buffBar.querySelector('.og-buff-groups');
             if (!container) {

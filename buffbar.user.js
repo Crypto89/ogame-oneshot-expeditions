@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OGame BuffBar Compact
 // @namespace    http://tampermonkey.net/
-// @version      1.0.15
+// @version      1.0.16
 // @description  Compact layout for the OGame buff bar
 // @author       n00b
 // @updateURL    https://raw.githubusercontent.com/Crypto89/ogame-oneshot-expeditions/main/buffbar.meta.js
@@ -96,6 +96,8 @@
         '831c3ea8d868eb3601536f4d5e768842988a1ba9': 'resource', // Platinum Deuterium Booster
         '7c2edf40c5cd54ad11c6439398b83020c0a7a6be': 'resource', // Platinum Crystal Booster
         'ca7f903a65467b70411e513b0920d66c417aa3a2': 'resource', // Platinum Metal Booster
+        'f5407b8ea79dbcd2a1fc1fd9ebe1c1a39c3e1ba1': 'resource', // Bronze Deuterium Booster
+        'cde0ef1376c2314e5b3da813473dd8b218700323': 'resource', // Bronze Metal Booster
 
         // Planet and moon fields
         '9b6e8272e36347633e6d473d24dc317d2173feb5': 'planet', // Silver Planet Fields
@@ -166,6 +168,8 @@
         '55966a0911221acfc9b7a88791a2846f659a1e29': 'resource',
         '5e33a2cfb73e9054540c5172f66b770b28765475': 'resource',
         'e17ff7930eb79c7207502348180a2b4a437474d4': 'resource',
+        'f0e514af79d0808e334e9b6b695bf864b861bdfa': 'resource',
+        '956c4dc1e1889ca943f9ae64892d0ac5cf2a516b': 'resource',
         '46ab637d19fb9be3567076167ae82ecd4d819b2a': 'orion',
         '50ea0536418728bf05f18850743d66e328b59fa7': 'expo',
 

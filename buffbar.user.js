@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OGame BuffBar Compact
 // @namespace    http://tampermonkey.net/
-// @version      1.0.12
+// @version      1.0.13
 // @description  Compact layout for the OGame buff bar
 // @author       n00b
 // @updateURL    https://raw.githubusercontent.com/Crypto89/ogame-oneshot-expeditions/main/buffbar.meta.js
@@ -170,7 +170,7 @@
     var CSS_LINES = [
         'buffbar#buffBar, #buffBar.sliderWrapper {',
         '  position: absolute !important; left: 6px !important; right: auto !important;',
-        '  bottom: auto !important; width: 200px !important;',
+        '  bottom: auto !important; width: 204px !important;',
         '  height: auto !important; min-height: 0 !important; max-height: none !important;',
         '  overflow: visible !important; z-index: 8 !important;',
         '  display: block !important;',

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OGame BuffBar Compact
 // @namespace    http://tampermonkey.net/
-// @version      1.0.9
+// @version      1.0.11
 // @description  Compact layout for the OGame buff bar
 // @author       n00b
 // @updateURL    https://raw.githubusercontent.com/Crypto89/ogame-oneshot-expeditions/main/buffbar.meta.js

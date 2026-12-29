@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         OGame BuffBar Compact
 // @namespace    http://tampermonkey.net/
-// @version      1.0.9
+// @version      1.0.11
 // @description  Compact layout for the OGame buff bar
 // @author       n00b
 // @updateURL    https://raw.githubusercontent.com/Crypto89/ogame-oneshot-expeditions/main/buffbar.meta.js
@@ -65,6 +65,7 @@
         '422db99aac4ec594d483d8ef7faadc5d40d6f7d3': 'resource', // Silver Crystal Booster
         '4b51d903560edd102467b110586000bd64fdb954': 'resource', // Platinum Deuterium Booster
         '5560a1580a0330e8aadf05cb5bfe6bc3200406e2': 'resource', // Gold Deuterium Booster
+        'c866f0b8eb58c29fa4edcf2e019b06601d33fcb4': 'resource', // Gold Deuterium Booster 1w
         'e4b78acddfa6fd0234bcb814b676271898b0dbb3': 'resource', // Silver Deuterium Booster
         '77c36199102e074dca46f5f26ef57ce824d044dd': 'resource', // Platinum Energy Booster
         '55b52cbfb148ec80cd4e5b0580f7bed01149d643': 'resource', // Gold Energy Booster
@@ -84,6 +85,9 @@
         'be67e009a5894f19bbf3b0c9d9b072d49040a2cc': 'planet', // Bronze Moon Fields
         '0c5d4129cc8d403933edb40a7905b2d5b3f44cba': 'planet', // Platinum Planet Fields
         '68c30cf90d3af1a0f1942fc6516c148f8a5bd156': 'planet', // Gold Planet Fields
+        '04e58444d6d0beb57b3e998edc34c60f8318825a': 'planet', // Gold Planet Fields
+        '0e41524dc46225dca21c9119f2fb735fd7ea5cb3': 'planet', // Silver Planet Fields
+        '16768164989dffd819a373613b5e1a52e226a5b0': 'planet', // Bronze Planet Fields
 
         // Fleet slots
         '5a8000c372cd079292a92d35d4ddba3c0f348d3b': 'fleet', // Gold Fleet Slots
@@ -91,6 +95,50 @@
         '94a28491b6fd85003f1cb151e88dde106f1d7596': 'fleet' // Bronze Fleet Slots
     };
 
+
+    // Temporary/active variants can use runtime UUIDs. The CDN image hash is
+    // stable for the item type and remains usable when the UUID differs.
+    var ITEM_CATEGORY_BY_IMAGE = {
+        // Orion
+        '9bb699e3e0a4e9de9835c260c73aa421c3b4dbd2': 'orion',
+        'c1d6511de413e4f785a4a1f7c216c7d422a709ba': 'orion',
+        '1199a7c6d779bfbe3670dd11de09eeabe2e5337e': 'orion',
+
+        // Expedition slots
+        '641f4b83c91f51f7bb3b884d883e70776953fcef': 'expo',
+        '5adfefb8220ab03007a0ada97b493a89ba97faae': 'expo',
+        'a229f220ebffccbb9325817261b32fcbe5d38e80': 'expo',
+
+        // Resource and energy production
+        '4bfcb8e705464e6210afefdf725dc70accb3cb2f': 'resource',
+        'b29918a7d1f313fd91d788c9c444dfbe996640ee': 'resource',
+        '780aa9d6619ae572a318dacc29e7bb77ad980380': 'resource',
+        '1ab70d0954b4ebbb91e020c60afbaacb28707e5d': 'resource',
+        '5650071c78c9fcf9681fc2c780694de96de29c1b': 'resource',
+        '206bc65589c10c31b645c34991c12fc8556165b2': 'resource',
+        'a703be5a40a8fe8128466721f5f925ae1e86d13a': 'resource',
+        '7a10926f00a92b563713ade10f89777a98efd96c': 'resource',
+        'db408084e3b2b7b0e1fe13d9f234d2ebd76f11c5': 'resource',
+        'd5c2ed6852d80e61359aef62171ec7c932fc3bd7': 'resource',
+        '253e0610c53379ce1c99410b23be2d49ee869d45': 'resource',
+        'a1fd30dc5e5a3d0c68bb0116a45e1303ae8d3d70': 'resource',
+        '162edd06c200f8eb655f31e5c6b98c89fabd7f82': 'resource',
+
+        // Planet and moon fields
+        '180da4a7942369943d5a7ef8ce155276ff66b64f': 'planet',
+        'ea8aa572c703894eba463a0961065fabafcac334': 'planet',
+        '6f2193f9f8714cdf9f15b6cdfed791fd8fc1de0a': 'planet',
+        'ed1fc6b04d67c9e6058018c76f5ed3f325a0e1f1': 'planet',
+        '69e30e56b80972e492b9becda4ef429724e9913f': 'planet',
+        '993278c3354e17af9e24a4b681770552518b27a6': 'planet',
+        '61534566b7942eb2669163cc26232bd449b3f8f0': 'planet',
+        '5676f99ae9818560720d97d0061fd480ca632837': 'planet',
+
+        // Fleet slots
+        '94619b2c741bdc50c440147eefffd79ac5089b0e': 'fleet',
+        '48e9a782b39199d3bb9f614ebd5d4a3804656079': 'fleet',
+        'bec85c7b4868bdd5d634d50de17d8c17d56d40b5': 'fleet'
+    };
 
     var CATEGORY_LABELS = {
         orion: 'ORI',
@@ -142,7 +190,19 @@
 
     function classifyBuff(el) {
         var itemUuid = el.getAttribute('data-uuid');
-        return ITEM_CATEGORY_BY_UUID[itemUuid] || 'other';
+        var uuidCategory = ITEM_CATEGORY_BY_UUID[itemUuid];
+        if (uuidCategory) return uuidCategory;
+
+        var img = el.querySelector('img');
+        if (img && img.src) {
+            var imageMatch = img.src.match(/\/([^/]+)\.png(?:$|[?#])/);
+            var imageHash = imageMatch && imageMatch[1];
+            if (imageHash && ITEM_CATEGORY_BY_IMAGE[imageHash]) {
+                return ITEM_CATEGORY_BY_IMAGE[imageHash];
+            }
+        }
+
+        return 'other';
     }
 
     function tierRank(el) {
